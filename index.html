@@ -2,54 +2,143 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pediatrik Doz Hesaplayıcı</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pediatrik Doz Rehberi</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
-        .container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
-        h2 { color: #1a73e8; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; }
-        label { display: block; margin-top: 15px; font-weight: 600; color: #333; }
-        select, input { width: 100%; padding: 12px; margin-top: 8px; border: 1px solid #ced4da; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
-        button { width: 100%; padding: 14px; background-color: #1a73e8; color: white; border: none; border-radius: 8px; margin-top: 25px; cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: background 0.3s; }
-        button:hover { background-color: #1557b0; }
-        #result-box { margin-top: 25px; padding: 20px; border-left: 5px solid #1a73e8; background-color: #f8f9fa; border-radius: 8px; display: none; }
-        .recipe-line { font-family: 'Courier New', Courier, monospace; font-weight: bold; font-size: 1.1rem; color: #202124; margin-bottom: 10px; }
-        .instruction-line { font-weight: bold; color: #d93025; font-size: 1.2rem; }
-        .info-text { font-size: 0.75rem; color: #70757a; margin-top: 15px; text-align: center; line-height: 1.4; }
+        :root {
+            --primary-color: #007aff; /* iOS Blue */
+            --bg-color: #f2f2f7;
+            --card-bg: #ffffff;
+            --text-dark: #1c1c1e;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background-color: var(--bg-color); 
+            margin: 0; 
+            padding: 15px;
+            color: var(--text-dark);
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h2 { 
+            text-align: center; 
+            font-size: 1.4rem; 
+            margin-bottom: 20px; 
+            color: var(--text-dark);
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            color: #8e8e93; 
+        }
+
+        input[type="number"], select { 
+            width: 100%; 
+            height: 50px; /* Mobil dokunmatik dostu yükseklik */
+            padding: 0 15px; 
+            margin-bottom: 15px; 
+            border: 1px solid #d1d1d6; 
+            border-radius: 10px; 
+            font-size: 1rem; 
+            background-color: #fff;
+            -webkit-appearance: none; /* iOS stil temizleme */
+        }
+
+        button { 
+            width: 100%; 
+            height: 55px; 
+            background-color: var(--primary-color); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:active { opacity: 0.7; }
+
+        #result-card { 
+            display: none; 
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .recipe-output {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #c7c7cc;
+        }
+
+        .line1 { font-family: 'Courier New', monospace; font-weight: bold; font-size: 1rem; margin-bottom: 8px; color: #000; }
+        .line2 { font-weight: 800; font-size: 1.2rem; color: #d70015; /* Reçete Kırmızısı */ }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #8e8e93;
+            margin-top: 20px;
+            line-height: 1.4;
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Doz Hesaplama & Reçete</h2>
+<div class="app-container">
+    <h2>Doz Hesaplayıcı</h2>
     
-    <label for="weight">Çocuk Ağırlığı (kg):</label>
-    <input type="number" id="weight" placeholder="Örn: 18" min="1">
+    <div class="card">
+        <label>HASTA AĞIRLIĞI (KG)</label>
+        <input type="number" id="weight" pattern="\d*" placeholder="0" inputmode="decimal">
 
-    <label for="medication">İlaç Seçin:</label>
-    <select id="medication" onchange="updatePreparat()">
-        <option value="">-- Seçiniz --</option>
-        <option value="Augmentin" data-doz="45">Augmentin (45 mg/kg)</option>
-        <option value="Cleosin" data-doz="20">Cleosin (20 mg/kg)</option>
-        <option value="Largopen" data-doz="45">Largopen (45 mg/kg)</option>
-        <option value="Parol" data-doz="15">Parol (15 mg/kg)</option>
-        <option value="Calpol" data-doz="40">Calpol (40 mg/kg)</option>
-    </select>
+        <label>İLAÇ SEÇİMİ</label>
+        <select id="medication" onchange="updatePreparat()">
+            <option value="">Seçiniz...</option>
+            <option value="Augmentin" data-doz="45">Augmentin (45 mg/kg)</option>
+            <option value="Cleosin" data-doz="20">Cleosin (20 mg/kg)</option>
+            <option value="Largopen" data-doz="45">Largopen (45 mg/kg)</option>
+            <option value="Parol" data-doz="15">Parol (15 mg/kg)</option>
+            <option value="Calpol" data-doz="40">Calpol (40 mg/kg)</option>
+        </select>
 
-    <label for="preparat">Preparat Formu:</label>
-    <select id="preparat">
-        <option value="">-- Önce İlaç Seçin --</option>
-    </select>
+        <label>PREPARAT FORMU</label>
+        <select id="preparat">
+            <option value="">Önce ilaç seçiniz</option>
+        </select>
 
-    <button onclick="calculate()">Hesapla ve Reçete Oluştur</button>
-
-    <div id="result-box">
-        <div id="recipe-text" class="recipe-line"></div>
-        <div id="instruction-text" class="instruction-line"></div>
-        <div id="mg-info" style="font-size: 0.85rem; color: #555; margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 10px;"></div>
+        <button onclick="calculate()">HESAPLA</button>
     </div>
-    
-    <p class="info-text">Not: Hesaplamalar Excel verilerinizdeki mg/kg değerlerine göredir. Klinik karar hekime aittir.</p>
+
+    <div id="result-card" class="card">
+        <label>REÇETE ÇIKTISI</label>
+        <div class="recipe-output">
+            <div id="recipe-text" class="line1"></div>
+            <div id="instruction-text" class="line2"></div>
+        </div>
+        <div id="calc-details" style="font-size: 0.8rem; color: #636366; margin-top: 12px; text-align: right;"></div>
+    </div>
+
+    <p class="footer-note">
+        Bu araç klinik yardımcıdır. <br> 
+        Dosya verilerine göre hesaplanmıştır.
+    </p>
 </div>
 
 <script>
@@ -62,7 +151,7 @@
         Cleosin: [{ name: "75mg / 5ml Pediatrik Granül", mg: 75 }],
         Largopen: [{ name: "250mg / 5ml Oral Süspansiyon", mg: 250 }],
         Parol: [{ name: "250mg / 5ml Şurup", mg: 250 }],
-        Calpol: [{ name: "120mg / 5ml Süspansiyon", mg: 120 }]
+        Calpol: [{ name: "125mg / 5ml Süspansiyon", mg: 125 }]
     };
 
     function updatePreparat() {
@@ -85,104 +174,27 @@
         const medSelect = document.getElementById("medication");
         const medName = medSelect.value;
         const dosePerKg = parseFloat(medSelect.options[medSelect.selectedIndex].getAttribute("data-doz"));
-        
         const prepSelect = document.getElementById("preparat");
         const prepMg = parseFloat(prepSelect.value);
-        const prepFullName = prepSelect.options[prepSelect.selectedIndex].text;
-
-        const resultBox = document.getElementById("result-box");
-        const recipeText = document.getElementById("recipe-text");
-        const instructionText = document.getElementById("instruction-text");
-        const mgInfo = document.getElementById("mg-info");
+        const prepName = prepSelect.options[prepSelect.selectedIndex].text;
 
         if (!weight || !medName || !prepMg) {
-            alert("Lütfen tüm alanları eksiksiz doldurun.");
-            return;
-        }
-
-        // Formül: (Ağırlık * Günlük mg dozu * 5ml) / Preparat mg değeri
-        const dailyTotalMg = weight * dosePerKg;
-        const dailyTotalMl = (dailyTotalMg * 5) / prepMg;
-        const singleDoseMl = dailyTotalMl / 2; // Günde 2 kez varsayımı (2x1)
-
-        resultBox.style.display = "block";
-        
-        // İstediğiniz formatta çıktı
-        recipeText.innerHTML = `1. "${medName} BID" "${prepFullName}"`;
-        instructionText.innerHTML = `D: 1 (Bir) B. &nbsp;&nbsp; S: 2 x ${singleDoseMl.toFixed(1)} ml`;
-        
-        // Detay bilgi kısmı
-        mgInfo.innerHTML = `
-            Kilo: ${weight} kg | Doz: ${dosePerKg} mg/kg/gün<br>
-            Hesaplanan Günlük Toplam: ${dailyTotalMg.toFixed(1)} mg
-        `;
-    }
-</script>
-
-</body>
-</html>
-    <label for="preparat">Preparat Formu:</label>
-    <select id="preparat">
-        <option value="">-- Önce İlaç Seçin --</option>
-    </select>
-
-    <button onclick="calculate()">Hesapla</button>
-
-    <div id="result"></div>
-    <p class="info-text">* Bu bir yardımcı araçtır. Dozaj onayını her zaman klinik protokollere göre yapınız.</p>
-</div>
-
-<script>
-    const data = {
-        augmentin: [
-            { name: "200mg / 5ml", mg: 200 },
-            { name: "400mg / 5ml", mg: 400 },
-            { name: "600mg / 5ml", mg: 600 }
-        ],
-        cleosin: [{ name: "75mg / 5ml", mg: 75 }],
-        largopen: [{ name: "250mg / 5ml", mg: 250 }],
-        parol: [{ name: "250mg / 5ml", mg: 250 }],
-        calpol: [{ name: "125mg / 5ml", mg: 125 }]
-    };
-
-    function updatePreparat() {
-        const med = document.getElementById("medication").value;
-        const prepSelect = document.getElementById("preparat");
-        prepSelect.innerHTML = "";
-
-        if (med && data[med]) {
-            data[med].forEach(p => {
-                let opt = document.createElement("option");
-                opt.value = p.mg;
-                opt.text = p.name;
-                prepSelect.add(opt);
-            });
-        }
-    }
-
-    function calculate() {
-        const weight = parseFloat(document.getElementById("weight").value);
-        const medSelect = document.getElementById("medication");
-        const dosePerKg = parseFloat(medSelect.options[medSelect.selectedIndex].getAttribute("data-doz"));
-        const prepMg = parseFloat(document.getElementById("preparat").value);
-        const resultDiv = document.getElementById("result");
-
-        if (!weight || !dosePerKg || !prepMg) {
             alert("Lütfen tüm alanları doldurun.");
             return;
         }
 
-        // Hesaplama: (Kilo * Doz * 5ml) / Preparat mg
-        const totalMg = weight * dosePerKg;
-        const totalMl = (totalMg * 5) / prepMg;
-        const perDose = totalMl / 2; // Genelde 12 saat ara ile (BID) varsayımı
+        // Formül: (Kilo * mg/kg * 5ml) / Preparat mg
+        const dailyMl = (weight * dosePerKg * 5) / prepMg;
+        const doseMl = dailyMl / 2;
 
-        resultDiv.style.display = "block";
-        resultDiv.innerHTML = `
-            <strong>Günlük Toplam Doz:</strong> ${totalMg.toFixed(1)} mg<br>
-            <strong>Günlük Toplam Hacim:</strong> ${totalMl.toFixed(1)} ml<br><br>
-            <strong>Öneri (BID):</strong> 12 saatte bir <b>${perDose.toFixed(1)} ml</b>
-        `;
+        document.getElementById("result-card").style.display = "block";
+        document.getElementById("recipe-text").innerText = `1. "${medName} BID" "${prepName}"`;
+        document.getElementById("instruction-text").innerText = `D: 1(Bir)B. S: 2x${doseMl.toFixed(1)} ml`;
+        
+        document.getElementById("calc-details").innerHTML = `${weight} kg | ${dosePerKg} mg/kg`;
+
+        // Mobil klavyeyi kapatmak için
+        document.activeElement.blur();
     }
 </script>
 
