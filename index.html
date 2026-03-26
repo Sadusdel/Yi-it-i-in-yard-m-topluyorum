@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pediatrik Doz Hesaplayıcı</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { color: #2c3e50; text-align: center; font-size: 1.2rem; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #555; }
+        select, input { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 8px; margin-top: 20px; cursor: pointer; font-size: 1rem; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 8px; background-color: #e8f4fd; color: #2c3e50; display: none; line-height: 1.6; }
+        .info-text { font-size: 0.8rem; color: #888; margin-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Pediatrik Doz Hesaplayıcı</h2>
+    
+    <label for="weight">Çocuk Ağırlığı (kg):</label>
+    <input type="number" id="weight" placeholder="Örn: 15" min="1">
+
+    <label for="medication">İlaç Seçin:</label>
+    <select id="medication" onchange="updatePreparat()">
+        <option value="">-- Seçiniz --</option>
+        <option value="augmentin" data-doz="45">Augmentin (45 mg/kg)</option>
+        <option value="cleosin" data-doz="20">Cleosin (20 mg/kg)</option>
+        <option value="largopen" data-doz="45">Largopen (45 mg/kg)</option>
+        <option value="parol" data-doz="15">Parol (15 mg/kg)</option>
+        <option value="calpol" data-doz="40">Calpol (40 mg/kg)</option>
+    </select>
+
+    <label for="preparat">Preparat Formu:</label>
+    <select id="preparat">
+        <option value="">-- Önce İlaç Seçin --</option>
+    </select>
+
+    <button onclick="calculate()">Hesapla</button>
+
+    <div id="result"></div>
+    <p class="info-text">* Bu bir yardımcı araçtır. Dozaj onayını her zaman klinik protokollere göre yapınız.</p>
+</div>
+
+<script>
+    const data = {
+        augmentin: [
+            { name: "200mg / 5ml", mg: 200 },
+            { name: "400mg / 5ml", mg: 400 },
+            { name: "600mg / 5ml", mg: 600 }
+        ],
+        cleosin: [{ name: "75mg / 5ml", mg: 75 }],
+        largopen: [{ name: "250mg / 5ml", mg: 250 }],
+        parol: [{ name: "250mg / 5ml", mg: 250 }],
+        calpol: [{ name: "125mg / 5ml", mg: 125 }]
+    };
+
+    function updatePreparat() {
+        const med = document.getElementById("medication").value;
+        const prepSelect = document.getElementById("preparat");
+        prepSelect.innerHTML = "";
+
+        if (med && data[med]) {
+            data[med].forEach(p => {
+                let opt = document.createElement("option");
+                opt.value = p.mg;
+                opt.text = p.name;
+                prepSelect.add(opt);
+            });
+        }
+    }
+
+    function calculate() {
+        const weight = parseFloat(document.getElementById("weight").value);
+        const medSelect = document.getElementById("medication");
+        const dosePerKg = parseFloat(medSelect.options[medSelect.selectedIndex].getAttribute("data-doz"));
+        const prepMg = parseFloat(document.getElementById("preparat").value);
+        const resultDiv = document.getElementById("result");
+
+        if (!weight || !dosePerKg || !prepMg) {
+            alert("Lütfen tüm alanları doldurun.");
+            return;
+        }
+
+        // Hesaplama: (Kilo * Doz * 5ml) / Preparat mg
+        const totalMg = weight * dosePerKg;
+        const totalMl = (totalMg * 5) / prepMg;
+        const perDose = totalMl / 2; // Genelde 12 saat ara ile (BID) varsayımı
+
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = `
+            <strong>Günlük Toplam Doz:</strong> ${totalMg.toFixed(1)} mg<br>
+            <strong>Günlük Toplam Hacim:</strong> ${totalMl.toFixed(1)} ml<br><br>
+            <strong>Öneri (BID):</strong> 12 saatte bir <b>${perDose.toFixed(1)} ml</b>
+        `;
+    }
+</script>
+
+</body>
+</html>
